@@ -1,0 +1,100 @@
+{% extends "base_app.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Farm Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Your Farm Today</h1>
+    <p>Live soil moisture, pump status, and local weather at a glance</p>
+  </div>
+  <div class="page-actions">
+    <span class="pill" id="conn-pill"><span class="dot"></span><span id="conn-text">Checking field sensor</span></span>
+    <span class="pill" id="clock">{{ icon('clock') }} --</span>
+  </div>
+</div>
+
+<div id="banner" class="alert alert-warn"></div>
+
+<section class="quick-actions" aria-label="Quick farm tools">
+  <a class="qa-card" href="{{ url_for('web.irrigation') }}">
+    <span class="qa-ic">{{ icon('power') }}</span>
+    <div><b>Watering &amp; Pump</b><span>Start, stop, or set limits</span></div>
+  </a>
+  <a class="qa-card" href="{{ url_for('web.crop') }}">
+    <span class="qa-ic">{{ icon('wheat') }}</span>
+    <div><b>Crop Guide</b><span>Find crops for your soil</span></div>
+  </a>
+  <a class="qa-card" href="{{ url_for('web.report') }}">
+    <span class="qa-ic">{{ icon('clipboard-list') }}</span>
+    <div><b>Soil Report</b><span>Understand test numbers</span></div>
+  </a>
+  <a class="qa-card" href="{{ url_for('community.feed') }}">
+    <span class="qa-ic">{{ icon('messages-square') }}</span>
+    <div><b>Ask Farmers</b><span>Share photos &amp; get help</span></div>
+  </a>
+</section>
+
+<section class="metrics" aria-label="Key farm readings">
+  <div class="metric water" id="tile-moist">
+    <small>{{ icon('droplets') }} Soil moisture</small>
+    <strong id="m-moist">--</strong>
+    <em id="m-moist-sub">&nbsp;</em>
+  </div>
+  <div class="metric heat">
+    <small>{{ icon('thermometer') }} Air temperature <span id="t-badge"></span></small>
+    <strong id="m-temp">--</strong>
+    <em id="m-temp-sub">&nbsp;</em>
+  </div>
+  <div class="metric water">
+    <small>{{ icon('waves') }} Air humidity <span id="h-badge"></span></small>
+    <strong id="m-hum">--</strong>
+    <em id="m-hum-sub">&nbsp;</em>
+  </div>
+  <div class="metric pump">
+    <small>{{ icon('power') }} Water pump</small>
+    <strong id="m-pump">--</strong>
+    <em id="m-pump-sub">&nbsp;</em>
+  </div>
+</section>
+
+<section class="dash-grid">
+  <div style="display:grid;gap:1.4rem">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h3>Soil moisture over time</h3>
+          <p class="muted small" style="margin:0">See how wet or dry your field has been</p>
+        </div>
+        <div class="range-tabs" role="group" aria-label="History range">
+          <button type="button" data-h="6">6 hrs</button>
+          <button type="button" data-h="24" class="active">24 hrs</button>
+          <button type="button" data-h="168">7 days</button>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="trend" aria-label="Soil moisture history chart" role="img"></canvas></div>
+      <p class="muted xs" style="margin:.75rem 0 0" id="trend-note"></p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Recent farm activity</h3>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('web.irrigation') }}">View pump controls {{ icon('arrow-right') }}</a>
+      </div>
+      <ul class="activity" id="activity"><li class="empty">Loading recent updates...</li></ul>
+    </div>
+  </div>
+
+  <div class="card" id="weather-card">
+    <div class="card-head">
+      <h3>Local weather &amp; rain check</h3>
+      <button type="button" class="btn btn-ghost btn-sm" id="wx-refresh" title="Refresh weather">{{ icon('refresh-cw') }} Refresh</button>
+    </div>
+    <div id="weather-body"><div class="empty">Loading forecast...</div></div>
+    <p class="muted xs" style="margin:.9rem 0 0">Local weather forecast for your farm area helps decide whether to pause automatic watering when rain is on the way.</p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

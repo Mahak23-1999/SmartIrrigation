@@ -1,0 +1,164 @@
+{% extends "base_app.html" %}
+{% from "_macros.html" import icon, avatar, level_badge %}
+{% block title %}Farmers' Community{% endblock %}
+{% macro filter_panel() %}
+<div class="rail">
+  <div class="card" style="padding:1.1rem">
+    <h4>Topics</h4>
+    <ul class="cat-list">
+      <li><a href="{{ url_for('community.feed', **dict(active_filters, category=None)) }}" class="{{ 'on' if not f.category }}">{{ icon('messages-square') }} All questions<span class="n">{{ stats.problems }}</span></a></li>
+      {% for c in facets.categories %}<li><a href="{{ url_for('community.feed', **dict(active_filters, category=c.slug)) }}" class="{{ 'on' if f.category == c.slug }}">{{ icon(c.icon) }} {{ c.name }}<span class="n">{{ c.n }}</span></a></li>{% endfor %}
+    </ul>
+  </div>
+</div>
+{% endmacro %}
+{% block content %}
+<section class="c-hero">
+  <div class="in">
+    <div>
+      <h1>Farmers' Community</h1>
+      <p>Share a problem with field photos and get practical advice from farmers across every region.</p>
+    </div>
+    <div class="nums">
+      <div><b>{{ stats.farmers }}</b><span>Farmers</span></div>
+      <div><b>{{ stats.problems }}</b><span>Questions</span></div>
+      <div><b>{{ stats.solved }}</b><span>Solved</span></div>
+    </div>
+  </div>
+</section>
+
+{% if needs_location %}
+<div class="alert alert-info show">Add your state and district to your profile so nearby farmers can share local tips. <a href="{{ url_for('profile.edit_profile') }}"><b>Complete my profile</b></a></div>
+{% endif %}
+
+<div class="c-layout">
+  <aside class="rail left" aria-label="Topics and post">
+    <a class="btn btn-primary btn-block" href="{{ url_for('community.new_post') }}">{{ icon('plus') }} Ask a question</a>
+    {{ filter_panel() }}
+  </aside>
+
+  <section aria-label="Questions">
+    <details class="filters-m"><summary>{{ icon('filter') }} Browse topics</summary>{{ filter_panel() }}</details>
+
+    <form class="searchbar" method="get" action="{{ url_for('community.feed') }}" id="feed-form" role="search">
+      <div class="input-wrap">
+        {{ icon('search') }}
+        <input class="input" type="search" name="q" value="{{ f.q }}" placeholder="Search crops, pests, symptoms..." aria-label="Search posts">
+      </div>
+      <button class="btn btn-primary" type="submit">Search</button>
+      <a class="btn btn-wheat" href="{{ url_for('community.new_post') }}" style="display:none" id="mobile-new">{{ icon('plus') }} Ask</a>
+      {% if f.category %}<input type="hidden" name="category" value="{{ f.category }}">{% endif %}
+
+      <div class="filter-row" style="flex-basis:100%;margin:.25rem 0 0">
+        <select class="input" name="crop" aria-label="Crop" data-autosubmit><option value="">All crops</option>{% for c in facets.crops %}<option value="{{ c }}" {{ 'selected' if f.crop == c }}>{{ c }}</option>{% endfor %}</select>
+        <select class="input" name="state" aria-label="State" data-autosubmit><option value="">All states</option>{% for s in facets.states %}<option value="{{ s }}" {{ 'selected' if f.state == s }}>{{ s }}</option>{% endfor %}</select>
+        <select class="input" name="district" aria-label="District" data-autosubmit><option value="">All districts</option>{% for d in facets.districts %}<option value="{{ d }}" {{ 'selected' if f.district == d }}>{{ d }}</option>{% endfor %}</select>
+        <select class="input" name="status" aria-label="Status" data-autosubmit><option value="">All statuses</option><option value="open" {{ 'selected' if f.status == 'open' }}>Open</option><option value="solved" {{ 'selected' if f.status == 'solved' }}>Solved</option><option value="unanswered" {{ 'selected' if f.status == 'unanswered' }}>Needs an answer</option></select>
+        <select class="input" name="sort" aria-label="Sort" data-autosubmit><option value="activity" {{ 'selected' if f.sort == 'activity' }}>Latest activity</option><option value="newest" {{ 'selected' if f.sort == 'newest' }}>Newest</option><option value="helpful" {{ 'selected' if f.sort == 'helpful' }}>Most helpful</option><option value="unanswered" {{ 'selected' if f.sort == 'unanswered' }}>Needs an answer</option></select>
+      </div>
+    </form>
+
+    {% if active_filters %}
+    <div class="filter-row">
+      {% for k, v in active_filters.items() %}
+        <a class="chip-x" href="{{ url_for('community.feed', **dict(active_filters, **{k: None})) }}" aria-label="Remove filter {{ k }} {{ v }}">{{ v }} {{ icon('x') }}</a>
+      {% endfor %}
+      <a class="small" href="{{ url_for('community.feed') }}">Clear all</a>
+    </div>
+    {% endif %}
+
+    <p class="muted small" aria-live="polite" style="margin-bottom:.75rem">{{ total }} question{{ '' if total == 1 else 's' }}</p>
+
+    {% if posts %}
+    <div class="post-list">
+      {% for p in posts %}
+      <a class="post-row {{ 'solved' if p.status == 'solved' }}" href="{{ url_for('community.post_detail', post_id=p.id) }}">
+        <span class="stripe" aria-hidden="true"></span>
+        <div class="body">
+          <div class="who">
+            {{ avatar(p.user_id, p.author_name, p.author_avatar, 'sm') }}
+            <b>{{ p.author_name }}</b>
+            {{ level_badge(p.author_level) }}
+            <span>{{ icon('map-pin') }} {{ short_location(p) or 'Location not shared' }}</span>
+            <span>{{ p.last_activity_at|timeago }}</span>
+          </div>
+          <h3>{{ p.title }}</h3>
+          <p>{{ p.body|excerpt }}</p>
+          <div class="meta">
+            <span class="tag wheat">{{ icon('wheat') }} {{ p.crop }}</span>
+            <span class="tag">{{ icon(p.category_icon) }} {{ p.category_name }}</span>
+            {% if p.status == 'solved' %}
+              <span class="tag ok">{{ icon('circle-check') }} Solved</span>
+            {% elif not p.answer_count %}
+              <span class="tag warn">Needs an answer</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="side">
+          {% if p.cover_image %}
+            <img class="thumb" src="{{ url_for('web.media', filename=p.cover_image) }}" alt="Photograph attached to this problem" loading="lazy">
+          {% else %}
+            <span></span>
+          {% endif %}
+          <div class="counts">
+            <span title="Answers">{{ icon('messages-square') }} {{ p.answer_count }}</span>
+            <span title="Helpful votes">{{ icon('thumbs-up') }} {{ p.helpful_total }}</span>
+            {% if p.image_count %}<span title="Photographs">{{ icon('camera') }} {{ p.image_count }}</span>{% endif %}
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+
+    <nav class="pager" aria-label="Pages">
+      {% if page_no > 1 %}<a class="btn btn-outline btn-sm" href="{{ url_for('community.feed', **dict(active_filters, page=page_no - 1)) }}">{{ icon('chevron-left') }} Newer</a>{% else %}<span></span>{% endif %}
+      <span class="muted small">Page {{ page_no }} of {{ pages }}</span>
+      {% if page_no < pages %}<a class="btn btn-outline btn-sm" href="{{ url_for('community.feed', **dict(active_filters, page=page_no + 1)) }}">Older {{ icon('chevron-right') }}</a>{% else %}<span></span>{% endif %}
+    </nav>
+    {% else %}
+    <div class="card empty">
+      {{ icon('search') }}
+      {% if active_filters %}
+        <h3>No questions match these filters</h3>
+        <p>Try clearing a filter, or ask this question so other farmers can help.</p>
+        <a class="btn btn-outline" href="{{ url_for('community.feed') }}">Clear filters</a>
+      {% else %}
+        <h3>No questions posted yet</h3>
+        <p>Be the first to share a question or tip from your farm.</p>
+        <a class="btn btn-primary" href="{{ url_for('community.new_post') }}">Ask a question</a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </section>
+
+  <aside class="right" aria-label="Top helpers">
+    <div class="card" style="padding:1.2rem">
+      <div class="card-head">
+        <h3>Top helpers</h3>
+        <a class="small" href="{{ url_for('community.leaderboard_page') }}">View all</a>
+      </div>
+      {% if helpers.entries %}
+        <ul class="mini-board">
+          {% for h in helpers.entries %}
+          <li>
+            <span class="rk">{{ h.rank_pos }}</span>
+            {{ avatar(h.user_id, h.name, h.avatar_path, 'sm') }}
+            <a href="{{ url_for('profile.farmer', user_id=h.user_id) }}">{{ h.name }}</a>
+            <span class="pts num">{{ h.points }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <p class="muted xs" style="margin:.7rem 0 0">{{ 'This week' if helpers.period == 'weekly' else 'All time' }}. Points are earned by giving helpful answers and accepted solutions.</p>
+      {% else %}
+        <p class="muted small" style="margin:0">No helper points earned yet. Answer a farmer's question to get started.</p>
+      {% endif %}
+    </div>
+
+    <div class="card" style="padding:1.2rem;margin-top:1.1rem">
+      <h3>Tips for fast answers</h3>
+      <p class="muted small" style="margin:0">Mention your crop name, your district, when the issue started, and attach clear photos of affected leaves, stems, or soil.</p>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/community.js') }}"></script>{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base_app.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Farming Helper{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Farming Helper</h1>
+    <p>Ask questions about yellowing leaves, pests, watering schedules, or fertilizer</p>
+  </div>
+  {% if ai_available %}
+    <span class="pill online"><span class="dot"></span>Instant helper ready</span>
+  {% else %}
+    <span class="pill demo"><span class="dot"></span>Community search mode</span>
+  {% endif %}
+</div>
+
+<div class="two-col" style="grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)">
+  <div class="card assistant-box">
+    {% if not ai_available %}
+      <div class="tip-box" style="margin-bottom:1.1rem">
+        {{ icon('users') }}
+        <span>Instant AI answers are currently offline, so we will search real solutions shared by fellow farmers and help you ask the community in one tap.</span>
+      </div>
+    {% endif %}
+    <div id="as-alert" class="alert" role="alert"></div>
+
+    <div class="field" style="margin-bottom:.6rem">
+      <span class="label">Quick example questions</span>
+      <div class="sample-chips">
+        <button type="button" class="sample-chip" data-sample="The lower leaves of my mustard crop are turning yellow with brown spots after rain. What could it be?">Yellow spots on mustard</button>
+        <button type="button" class="sample-chip" data-sample="How much water does wheat need during flowering stage and when should I stop irrigation?">Wheat watering at flowering</button>
+        <button type="button" class="sample-chip" data-sample="I see white powder coating on my crop leaves. How can I manage it safely?">White powder on leaves</button>
+      </div>
+    </div>
+
+    <form id="as-form" novalidate>
+      <div class="field">
+        <label for="question">Describe what you see on your farm</label>
+        <textarea class="input" id="question" maxlength="1000" placeholder="Example: The lower leaves of my mustard are turning yellow with brown spots after rain. What could it be?"></textarea>
+        <div class="error-text" data-err="question"></div>
+      </div>
+      <button class="btn btn-primary" id="as-go" type="submit">
+        {{ icon('search') }} {{ 'Ask Farming Helper' if ai_available else 'Find matching farmer solutions' }}
+      </button>
+    </form>
+    <div id="as-result" hidden style="margin-top:1.4rem"></div>
+  </div>
+
+  <div class="card">
+    <h3>Honest help you can trust</h3>
+    <p class="muted small">Our helper never guesses when a problem needs a closer look at your local weather, soil, or crop variety.</p>
+    <p class="muted small">If there isn't a clear answer right away, we connect you directly with experienced farmers who may have solved the exact same issue in their fields.</p>
+    <a class="btn btn-wheat" href="{{ url_for('community.new_post') }}">{{ icon('plus') }} Ask the Farmers' Community</a>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/assistant.js') }}"></script>{% endblock %}

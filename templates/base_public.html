@@ -1,0 +1,108 @@
+{% from "_macros.html" import icon, logo_mark %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Smart Irrigation &amp; Crop Care{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body class="public-body">
+<header class="site-nav" id="site-nav">
+  <div class="container nav-inner">
+    <a class="brand-link" href="{{ url_for('web.home') }}">
+      {{ logo_mark() }}
+      <span class="brand-text">
+        <span class="brand-name">Smart Irrigation</span>
+        <span class="brand-sub">Water &amp; Crop Care</span>
+      </span>
+    </a>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      id="pub-toggle"
+      aria-label="Toggle navigation menu"
+      aria-expanded="false"
+      aria-controls="pubnav"
+      onclick="document.getElementById('pubnav').classList.toggle('open')"
+    >
+      {{ icon('menu') }}
+    </button>
+
+    <div class="nav-panel" id="pubnav">
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="{{ url_for('web.home') }}" class="{{ 'active' if page == 'home' }}">Home</a>
+        <a href="{{ url_for('web.dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('web.irrigation') }}">Irrigation</a>
+        <a href="{{ url_for('web.crop') }}">Crop Guide</a>
+        <a href="{{ url_for('web.report') }}">Soil Reports</a>
+        <a href="{{ url_for('community.feed') }}">Community</a>
+        <a href="{{ url_for('web.about') }}" class="{{ 'active' if page == 'about' }}">About</a>
+      </nav>
+
+      <div class="nav-actions">
+        {% if current_user %}
+          <a class="btn btn-primary btn-sm btn-pill" href="{{ url_for('web.dashboard') }}">{{ icon('layout-dashboard') }} Dashboard</a>
+          <a class="btn btn-outline btn-sm btn-pill" href="{{ url_for('web.logout') }}">Log out</a>
+        {% else %}
+          <a class="btn btn-outline btn-sm btn-pill" href="{{ url_for('web.login') }}">Log in</a>
+          <a class="btn btn-primary btn-sm btn-pill" href="{{ url_for('web.login') }}">Get Started {{ icon('arrow-right') }}</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</header>
+
+{% block content %}{% endblock %}
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand-link" href="{{ url_for('web.home') }}">
+          {{ logo_mark() }}
+          <span class="brand-text">
+            <span class="brand-name">Smart Irrigation</span>
+            <span class="brand-sub">Water &amp; Crop Care</span>
+          </span>
+        </a>
+        <p class="footer-desc">
+          A practical platform helping farmers monitor soil moisture, automate watering safely,
+          understand soil health, and share local crop solutions.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Farm Tools</h4>
+        <ul>
+          <li><a href="{{ url_for('web.home') }}">Home</a></li>
+          <li><a href="{{ url_for('web.dashboard') }}">Dashboard</a></li>
+          <li><a href="{{ url_for('web.irrigation') }}">Watering &amp; Pump</a></li>
+          <li><a href="{{ url_for('web.crop') }}">Crop Guide</a></li>
+          <li><a href="{{ url_for('web.report') }}">Soil Reports</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Community &amp; Team</h4>
+        <ul>
+          <li><a href="{{ url_for('community.feed') }}">Farmers' Community</a></li>
+          <li><a href="{{ url_for('community.leaderboard_page') }}">Top Helpers</a></li>
+          <li><a href="{{ url_for('assistant.page') }}">Farming Helper</a></li>
+          <li><a href="{{ url_for('web.about') }}">About Project</a></li>
+          <li><span class="footer-note">Team: Khushi Singh &amp; Mahak Kushwah (Mentor: Dr. Saurabh Tiwari)</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 Smart Irrigation &amp; Crop Care. Built for sustainable agriculture.</span>
+      <span>Crop and soil guidance supports farm decisions and does not replace certified laboratory testing.</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

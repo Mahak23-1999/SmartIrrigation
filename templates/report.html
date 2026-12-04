@@ -1,0 +1,119 @@
+{% extends "base_app.html" %}
+{% from "_macros.html" import icon, num_field %}
+{% block title %}Soil Report Reader{% endblock %}
+{% block content %}
+<section class="report-hero photo" style="--photo:url('{{ photo('report', 1800) }}')">
+  <div class="txt">
+    <h1>Understand your soil test in plain words</h1>
+    <p>Type in numbers from your soil health card, or upload a photo or PDF of your report to get a clear summary and practical next steps.</p>
+  </div>
+  <span class="photo-credit">{{ photo_credit('report') }}</span>
+</section>
+
+<div class="mode-tabs" role="tablist">
+  <button type="button" class="mode-tab active" data-mode="manual" role="tab">
+    {{ icon('pencil', 'lg') }}
+    <span><b>Type report numbers</b><span>Quickest way if you have your card handy</span></span>
+  </button>
+  <button type="button" class="mode-tab" data-mode="upload" role="tab">
+    {{ icon('upload', 'lg') }}
+    <span><b>Upload report photo or PDF</b><span>Let us read N, P, K and pH for you</span></span>
+  </button>
+</div>
+
+<section class="card" id="panel-upload" hidden>
+  <h3>Upload your soil health report</h3>
+  <div id="up-alert" class="alert" role="alert"></div>
+  <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose a soil report file">
+    {{ icon('upload') }}<br><b>Tap here to choose a file, or drag it in</b>
+    <div class="muted small">Works with clear photos (JPG, PNG) or PDF files up to 5 MB.</div>
+    <input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" class="sr-only">
+  </div>
+  <div class="file-chip" id="chip">{{ icon('file-text', 'lg') }}<div><b id="chip-name">--</b><small id="chip-meta">--</small></div></div>
+  <div style="margin-top:1.1rem;display:flex;gap:.75rem;flex-wrap:wrap">
+    <button type="button" class="btn btn-primary" id="analyze-file" disabled>{{ icon('scan-text') }} Read values from file</button>
+    <button type="button" class="btn btn-outline" id="to-manual">Type numbers manually instead</button>
+  </div>
+  <div class="tip-box" style="margin-top:1.1rem">
+    {{ icon('info') }}
+    <span>After reading your file, we will fill in the numbers we found so you can check and fix them before running the summary. Nothing is ever guessed.</span>
+  </div>
+</section>
+
+<section class="card" id="panel-manual">
+  <h3>Enter soil &amp; weather numbers</h3>
+  <div id="alert" class="alert" role="alert"></div>
+  <div id="extract-note" class="alert alert-warn" role="status"></div>
+  <form id="report-form" novalidate>
+    <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">{% for key in features %}{{ num_field(key, labels, units, limits) }}{% endfor %}</div>
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-top:.4rem">
+      <button class="btn btn-primary" id="go" type="submit">{{ icon('clipboard-list') }} Explain my soil report</button>
+      <button class="btn btn-outline" type="button" id="sample">Try sample values</button>
+      <button class="btn btn-outline" type="button" id="reset">Clear</button>
+    </div>
+  </form>
+</section>
+
+<!-- Results -->
+<section class="results" id="results" hidden aria-live="polite">
+  <div class="result-head">
+    {{ icon("sprout", "xl") }}
+    <div>
+      <h2 id="r-title">Your soil summary</h2>
+      <p id="r-summary"></p>
+    </div>
+    <div style="margin-left:auto;text-align:right">
+      <small>Best-matching crop</small><br>
+      <b id="r-crop" style="font-size:1.35rem;color:#A6EC87">--</b><br>
+      <small id="r-score"></small>
+    </div>
+  </div>
+
+  <div>
+    <h3 style="margin-bottom:.75rem">Your soil test values</h3>
+    <div class="tiles" id="tiles"></div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h3>Soil pH balance</h3>
+      <p><b id="ph-label"></b> <span class="tag" id="ph-tag"></span></p>
+      <div class="ph-scale"><i id="ph-marker"></i></div>
+      <div class="muted xs" style="display:flex;justify-content:space-between"><span>0 Acidic</span><span>7 Neutral (balanced)</span><span>14 Alkaline</span></div>
+      <p class="muted" style="font-size:.92rem;margin-top:.9rem;margin-bottom:0" id="ph-text"></p>
+    </div>
+    <div class="card">
+      <h3>How nutrients compare</h3>
+      <div class="chart-radar"><canvas id="radar" aria-label="Chart comparing your soil values with the crop's typical range" role="img"></canvas></div>
+      <p class="muted xs" style="margin:.6rem 0 0">Shows how close each value is to the middle of the crop's ideal growing range.</p>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h3>Nutrients needing attention</h3>
+      <div id="findings"></div>
+    </div>
+    <div class="card">
+      <h3>Practical next steps</h3>
+      <ul class="steps-list" id="steps"></ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>About this summary</h3>
+    <p class="muted" id="how" style="margin:0"></p>
+    <p class="disclaimer" id="disclaimer" style="margin-bottom:0"></p>
+  </div>
+
+  <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+    <button type="button" class="btn btn-outline" onclick="window.print()">{{ icon('file-text') }} Print or save report</button>
+    <a class="btn btn-primary" href="{{ url_for('web.crop') }}">{{ icon('wheat') }} Explore Crop Guide</a>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='js/report.js') }}"></script>
+{% endblock %}

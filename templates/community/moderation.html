@@ -1,0 +1,39 @@
+{% extends "base_app.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Moderation{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Community Moderation</h1>
+    <p>Reports submitted by farmers about posts and answers</p>
+  </div>
+</div>
+
+{% for r in reports %}
+<div class="card report-card" style="margin-bottom:1rem" data-report="{{ r.id }}">
+  <div class="actions">
+    <span class="tag bad">{{ r.reason|replace('_', ' ') }}</span>
+    <span class="tag">{{ r.target_type }}</span>
+    <span class="muted small">reported by {{ r.reporter_name }} - {{ r.created_at }}</span>
+  </div>
+  {% if r.target %}
+    <p style="margin:.75rem 0 .35rem"><b>{{ r.target.author }}:</b> {{ r.target.text|excerpt(300) }}</p>
+  {% else %}
+    <p class="muted">The content no longer exists.</p>
+  {% endif %}
+  {% if r.details %}<p class="muted small">Reporter note: {{ r.details }}</p>{% endif %}
+  <div class="actions" style="margin-top:.7rem">
+    {% if r.post_id %}<a class="btn btn-ghost btn-sm" href="{{ url_for('community.post_detail', post_id=r.post_id) }}">Open in context</a>{% endif %}
+    <button class="btn btn-danger btn-sm" data-resolve="remove">Remove content</button>
+    <button class="btn btn-outline btn-sm" data-resolve="dismiss">Dismiss report</button>
+  </div>
+</div>
+{% else %}
+<div class="card empty">
+  {{ icon('shield-check') }}
+  <h3>No open reports</h3>
+  <p>Reported posts or answers will appear here for review.</p>
+</div>
+{% endfor %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/moderation.js') }}"></script>{% endblock %}

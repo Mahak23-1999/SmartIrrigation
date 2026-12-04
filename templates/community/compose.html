@@ -1,0 +1,94 @@
+{% extends "base_app.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}{{ 'Edit question' if editing else 'Ask a question' }}{% endblock %}
+{% block content %}
+<div class="compose">
+  <div class="crumbs"><a href="{{ url_for('community.feed') }}">Farmers' Community</a>{{ icon('chevron-right') }}<span>{{ 'Edit question' if editing else 'Ask a question' }}</span></div>
+  <div class="page-head">
+    <div>
+      <h1>{{ 'Edit your question' if editing else 'Ask fellow farmers' }}</h1>
+      <p>Clear details and photos help other farmers recognize the issue quickly.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="form-alert" class="alert alert-error" role="alert"></div>
+    <div id="similar" class="similar" hidden></div>
+
+    <form id="post-form" novalidate data-mode="{{ 'edit' if editing else 'new' }}" data-post-id="{{ post.id if editing else '' }}" data-max-images="4">
+      <div class="field">
+        <label for="title">Short summary of the problem</label>
+        <input class="input" id="title" name="title" maxlength="160" value="{{ post.title }}" placeholder="Example: White powder on mustard leaves during flowering">
+        <div class="error-text" data-err="title"></div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="crop">Crop name</label>
+          <input class="input" id="crop" name="crop" list="crop-list" maxlength="60" value="{{ post.crop }}" placeholder="Mustard">
+          <datalist id="crop-list">{% for c in crops %}<option value="{{ c }}">{% endfor %}</datalist>
+          <div class="error-text" data-err="crop"></div>
+        </div>
+        <div class="field">
+          <label for="category">Topic</label>
+          <select class="input" id="category" name="category">
+            <option value="">Choose a topic</option>
+            {% for c in categories %}<option value="{{ c.slug }}" {{ 'selected' if post.category == c.slug }}>{{ c.name }}</option>{% endfor %}
+          </select>
+          <div class="error-text" data-err="category"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="body">What are you seeing in the field?</label>
+        <textarea class="input" id="body" name="body" maxlength="5000" placeholder="Describe leaf spots, soil condition, how much of the field is affected, recent rain or watering, and anything you already tried.">{{ post.body }}</textarea>
+        <div class="hint"><span id="body-count">0</span> / 5000 characters</div>
+        <div class="error-text" data-err="body"></div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="growth_stage">Crop stage (optional)</label>
+          <input class="input" id="growth_stage" name="growth_stage" maxlength="60" value="{{ post.growth_stage or '' }}" placeholder="e.g. Flowering, 45 days after sowing">
+          <div class="error-text" data-err="growth_stage"></div>
+        </div>
+        <div class="field">
+          <label for="started_on">When did it start? (optional)</label>
+          <input class="input" type="date" id="started_on" name="started_on" max="{{ today }}" value="{{ post.started_on or '' }}">
+          <div class="error-text" data-err="started_on"></div>
+        </div>
+      </div>
+
+      <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+        <div class="field"><label for="state">State</label><input class="input" id="state" name="state" maxlength="80" value="{{ post.state or '' }}" placeholder="e.g. Uttar Pradesh"><div class="error-text" data-err="state"></div></div>
+        <div class="field"><label for="district">District</label><input class="input" id="district" name="district" maxlength="80" value="{{ post.district or '' }}" placeholder="e.g. Agra"><div class="error-text" data-err="district"></div></div>
+        <div class="field"><label for="village">Village (optional)</label><input class="input" id="village" name="village" maxlength="80" value="{{ post.village or '' }}"><div class="error-text" data-err="village"></div></div>
+      </div>
+
+      <div class="field">
+        <span class="label">Photos from your field (optional)</span>
+        <div class="photo-picker" id="picker">
+          {% for im in images %}
+          <div class="photo-slot" data-existing="{{ im.id }}">
+            <img src="{{ url_for('web.media', filename=im.filename) }}" alt="Attached photograph">
+            <button type="button" aria-label="Remove photograph" data-remove-existing="{{ im.id }}">{{ icon('x') }}</button>
+          </div>
+          {% endfor %}
+          <label class="photo-add" id="add-photo" tabindex="0">
+            {{ icon('image-plus', 'lg') }}<span>Add photo</span>
+            <input type="file" id="images" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple class="sr-only">
+          </label>
+        </div>
+        <div class="hint">Up to 4 photos (JPG, PNG, or WebP, max 5 MB each). Photo location metadata is automatically removed for privacy.</div>
+        <div class="error-text" data-err="images"></div>
+      </div>
+
+      <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-top:.6rem">
+        <button class="btn btn-primary" type="submit" id="save">{{ 'Save changes' if editing else 'Post question' }}</button>
+        <a class="btn btn-outline" href="{{ url_for('community.post_detail', post_id=post.id) if editing else url_for('community.feed') }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/compose.js') }}"></script>{% endblock %}

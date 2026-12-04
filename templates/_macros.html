@@ -1,0 +1,48 @@
+{% macro icon(name, cls="") -%}
+<svg class="icon {{ cls }}" aria-hidden="true" focusable="false"><use href="{{ url_for('static', filename='img/icons.svg') }}#{{ name }}"></use></svg>
+{%- endmacro %}
+
+{% macro logo_mark() -%}
+<svg class="mark" viewBox="0 0 48 48" aria-hidden="true" fill="none">
+  <rect width="48" height="48" rx="11" fill="#e4ecd6"/>
+  <path d="M24 33V20" stroke="#1f3f2b" stroke-width="3" stroke-linecap="round"/>
+  <path d="M24 22c0-5.5-3.8-9-10.5-9 0 5.6 3.8 9 10.5 9z" fill="#5f8f4e"/>
+  <path d="M24 19c0-5.5 3.8-9 10.5-9 0 5.6-3.8 9-10.5 9z" fill="#1f3f2b"/>
+  <path d="M24 42c-3.2 0-5.2-2.1-5.2-4.6 0-2 2.8-5.3 5.2-7.9 2.4 2.6 5.2 5.9 5.2 7.9 0 2.5-2 4.6-5.2 4.6z" fill="#2c6f8c"/>
+</svg>
+{%- endmacro %}
+
+{% macro logo() -%}
+<a class="logo" href="{{ url_for('web.home') }}">
+  {{ logo_mark() }}
+  <span class="logo-text">
+    <span class="logo-name">Smart Irrigation</span>
+    <span class="logo-sub">Water &amp; Crop Care</span>
+  </span>
+</a>
+{%- endmacro %}
+
+{% macro avatar(user_id, name, path=None, size="") -%}
+{%- set parts = (name or '?').split() -%}
+<span class="avatar {{ size }} av-{{ (user_id or 0) % 6 }}" aria-hidden="true">
+{%- if path %}<img src="{{ url_for('web.media', filename=path) }}" alt="" loading="lazy">{% else %}{{ (parts[0][0] ~ (parts[-1][0] if parts|length > 1 else ''))|upper }}{% endif -%}
+</span>
+{%- endmacro %}
+
+{% macro level_badge(level) -%}
+{%- set ic = {'bronze': 'sprout', 'silver': 'leaf', 'gold': 'wheat', 'platinum': 'badge-check'} -%}
+<span class="level {{ level }}" title="{{ LEVELS[level].title }}">{{ icon(ic[level]) }}{{ LEVELS[level].label }}</span>
+{%- endmacro %}
+
+{% macro num_field(key, labels, units, limits, hint="") -%}
+<div class="field">
+  <label for="f-{{ key }}">{{ labels[key] }}{% if units[key] %} <span class="muted" style="font-weight:500">({{ units[key] }})</span>{% endif %}</label>
+  <div class="input-wrap">
+    <input class="input{{ ' has-unit' if units[key] }}" id="f-{{ key }}" inputmode="decimal" autocomplete="off"
+           data-key="{{ key }}" data-label="{{ labels[key] }}" data-min="{{ limits[key][0] }}" data-max="{{ limits[key][1] }}"
+           placeholder="{{ limits[key][0] }} to {{ limits[key][1] }}">
+    {% if units[key] %}<span class="unit">{{ units[key] }}</span>{% endif %}
+  </div>
+  <div class="error-text" data-err="{{ key }}"></div>
+</div>
+{%- endmacro %}

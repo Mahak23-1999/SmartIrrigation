@@ -1,0 +1,15 @@
+{% extends "base_public.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}{{ 'Something went wrong' if error else 'Page not found' }}{% endblock %}
+{% block content %}
+<section class="block" style="min-height:52vh;display:grid;place-items:center">
+  <div class="container" style="max-width:560px">
+    <div class="card empty">
+      {{ icon('sprout') }}
+      <h1>{{ 'Something went wrong on our side' if error else "We couldn't find that page" }}</h1>
+      <p>{{ 'Please wait a moment and try refreshing the page.' if error else 'The link may be old, or that community post may have been removed.' }}</p>
+      <a class="btn btn-primary btn-pill" href="{{ url_for('web.home') }}">{{ icon('arrow-left') }} Back to home page</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% from "_macros.html" import icon, logo, avatar %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="icons-url" content="{{ url_for('static', filename='img/icons.svg') }}">
+  <title>{% block title %}Smart Irrigation{% endblock %} - Smart Irrigation &amp; Crop Care</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body class="app-body">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="sidebar-top">
+      {{ logo() }}
+      <button class="sidebar-close" type="button" aria-label="Close menu" onclick="document.getElementById('sidebar').classList.remove('open')">{{ icon('x') }}</button>
+    </div>
+    <nav>
+      <div class="group">My Farm</div>
+      <a href="{{ url_for('web.dashboard') }}" class="{{ 'active' if page == 'dashboard' }}">{{ icon('layout-dashboard') }} <span>Farm Dashboard</span></a>
+      <a href="{{ url_for('web.irrigation') }}" class="{{ 'active' if page == 'irrigation' }}">{{ icon('droplets') }} <span>Watering &amp; Pump</span></a>
+      <a href="{{ url_for('web.crop') }}" class="{{ 'active' if page == 'crop' }}">{{ icon('wheat') }} <span>Crop Guide</span></a>
+      <a href="{{ url_for('web.report') }}" class="{{ 'active' if page == 'report' }}">{{ icon('clipboard-list') }} <span>Soil Reports</span></a>
+
+      <div class="group">Farmer Community</div>
+      <a href="{{ url_for('community.feed') }}" class="{{ 'active' if page == 'community' }}">{{ icon('messages-square') }} <span>Ask &amp; Share</span></a>
+      <a href="{{ url_for('community.leaderboard_page') }}" class="{{ 'active' if page == 'leaderboard' }}">{{ icon('trophy') }} <span>Top Helpers</span></a>
+      <a href="{{ url_for('assistant.page') }}" class="{{ 'active' if page == 'assistant' }}">{{ icon('bot') }} <span>Farming Helper</span></a>
+      <a href="{{ url_for('profile.notifications_page') }}" class="{{ 'active' if page == 'notifications' }}">{{ icon('bell') }} <span>Updates</span>{% if unread_count %}<span class="count" id="unread-count">{{ unread_count }}</span>{% endif %}</a>
+      {% if current_user.role in ('admin', 'moderator') %}<a href="{{ url_for('community.moderation') }}" class="{{ 'active' if page == 'moderation' }}">{{ icon('shield-check') }} <span>Moderation</span></a>{% endif %}
+    </nav>
+    <div class="me">
+      <a class="who" href="{{ url_for('profile.my_profile') }}">
+        {{ avatar(current_user.id, current_user.name, current_user.avatar_path, 'sm') }}
+        <span>{{ current_user.name }}<small>View my profile</small></span>
+      </a>
+      <div class="me-links">
+        <a class="out" href="{{ url_for('web.home') }}">{{ icon('arrow-left') }} Home</a>
+        <a class="out" href="{{ url_for('web.about') }}">{{ icon('info') }} About</a>
+        <a class="out" href="{{ url_for('web.logout') }}">{{ icon('log-out') }} Log out</a>
+      </div>
+    </div>
+  </aside>
+  <div class="app-shell-main">
+    <div class="mobile-bar">
+      {{ logo() }}
+      <button class="menu-toggle" type="button" aria-label="Open menu" aria-controls="sidebar" onclick="document.getElementById('sidebar').classList.toggle('open')">{{ icon('menu') }}</button>
+    </div>
+    <main class="main">{% block content %}{% endblock %}</main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

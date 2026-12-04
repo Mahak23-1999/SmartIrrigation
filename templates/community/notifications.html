@@ -1,0 +1,34 @@
+{% extends "base_app.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Updates{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Updates &amp; Notifications</h1>
+    <p>Answers, replies, helpful votes, and accepted solutions</p>
+  </div>
+  {% if items|selectattr('is_read', 'equalto', 0)|list %}
+    <button class="btn btn-outline" id="mark-all">{{ icon('check') }} Mark all as read</button>
+  {% endif %}
+</div>
+
+{% set icons = {'answer': 'messages-square', 'reply': 'corner-down-right', 'helpful': 'thumbs-up', 'accepted': 'circle-check', 'moderation': 'shield-check'} %}
+{% if items %}
+<div class="card" style="padding:0;overflow:hidden">
+  {% for n in items %}
+  <a class="notif {{ 'unread' if not n.is_read }}" href="{{ url_for('community.post_detail', post_id=n.post_id) ~ ('#a' ~ n.answer_id if n.answer_id else '') if n.post_id else url_for('community.feed') }}" data-nid="{{ n.id }}">
+    <span class="ic">{{ icon(icons.get(n.type, 'bell')) }}</span>
+    <span>{{ n.message }}</span>
+    <span class="muted xs">{{ n.created_at }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty">
+  {{ icon('bell') }}
+  <h3>No updates yet</h3>
+  <p>We will notify you here whenever someone answers your question, replies to you, or accepts your solution.</p>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/notifications.js') }}"></script>{% endblock %}

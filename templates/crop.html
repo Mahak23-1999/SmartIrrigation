@@ -1,0 +1,80 @@
+{% extends "base_app.html" %}
+{% from "_macros.html" import icon, num_field %}
+{% block title %}Crop Guide{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Crop Guide</h1>
+    <p>Enter your soil test numbers and local weather to see which crops suit your land best</p>
+  </div>
+  {% if ml %}
+    <span class="pill online"><span class="dot"></span>Smart Crop Guide active</span>
+  {% else %}
+    <span class="pill demo"><span class="dot"></span>Sample crop guide</span>
+  {% endif %}
+</div>
+
+<section class="two-col">
+  <div class="card">
+    <h3>Your soil &amp; weather details</h3>
+    <p class="muted small">Fill in values from your soil health card and local season, or try sample numbers first.</p>
+    <div id="alert" class="alert" role="alert"></div>
+    <form id="crop-form" novalidate>
+      <div class="form-grid">{% for key in features %}{{ num_field(key, labels, units, limits) }}{% endfor %}</div>
+      <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-top:.4rem">
+        <button class="btn btn-primary" id="go" type="submit">{{ icon('sprout') }} Find Best Crops</button>
+        <button class="btn btn-outline" type="button" id="sample">Try sample values</button>
+      </div>
+    </form>
+    <div class="tip-box" style="margin-top:1.15rem">
+      {{ icon('info') }}
+      <span>Use Nitrogen (N), Phosphorus (P), Potassium (K) and pH from a soil test, along with typical temperature, humidity and seasonal rainfall{% if ml %} (usually {{ '%.0f' % model.training_ranges.rainfall[0] }} to {{ '%.0f' % model.training_ranges.rainfall[1] }} mm){% endif %}.</span>
+    </div>
+  </div>
+
+  <div>
+    <div class="card" id="result-card">
+      <div id="empty" class="empty">
+        {{ icon('wheat') }}
+        <h3>Ready when you are</h3>
+        <p>Enter your soil and weather numbers on the left, then choose <b>Find Best Crops</b> to see your top match.</p>
+      </div>
+      <div id="result" hidden>
+        <div class="result-photo photo" id="photo" hidden><div class="cap" id="photo-cap"></div></div>
+        <span class="tag ok">{{ icon('circle-check') }} Best match for your land</span>
+        <div class="crop-name" id="crop-name">--</div>
+        <p id="crop-expl" class="muted"></p>
+        <div id="warnings"></div>
+        <div style="background:var(--paper);padding:.9rem 1rem;border-radius:12px;border:1px solid var(--border);margin-top:.6rem">
+          <div style="display:flex;align-items:center;gap:.8rem;margin-bottom:.45rem">
+            <b class="small" id="score-label">Suitability score</b>
+            <div class="bar" style="flex:1"><i id="score-bar" style="width:0"></i></div>
+            <b id="score" class="num">0%</b>
+          </div>
+          <p class="muted xs" style="margin:0" id="score-note"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="detail" hidden style="margin-top:1.4rem">
+  <div class="two-col">
+    <div class="card">
+      <h3>How your soil &amp; weather compare</h3>
+      <p class="muted small">Each reading compared against what this crop normally prefers.</p>
+      <div id="factors"></div>
+    </div>
+    <div class="card">
+      <h3>Other good crop options</h3>
+      <p class="muted small">Top alternatives that also fit your conditions.</p>
+      <div id="ranking"></div>
+      <p class="disclaimer" id="disclaimer"></p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.CROP_PHOTOS = {{ photos | tojson }};</script>
+<script src="{{ url_for('static', filename='js/crop.js') }}"></script>
+{% endblock %}

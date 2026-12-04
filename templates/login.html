@@ -1,0 +1,79 @@
+{% from "_macros.html" import icon, logo_mark %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="icons-url" content="{{ url_for('static', filename='img/icons.svg') }}">
+  <title>Log in - Smart Irrigation &amp; Crop Care</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+<main class="split">
+  <section class="art photo" style="--photo:url('{{ photo('login', 1800) }}')">
+    <span class="art-badge">{{ icon('sprout') }} Water &amp; Crop Care</span>
+    <blockquote>Healthy soil.<br>Stronger crops.<br>Farmers helping each other.</blockquote>
+    <p class="art-sub">Check your soil moisture, control watering, read soil reports, and share field advice in one simple place.</p>
+    <span class="photo-credit">{{ photo_credit('login') }}</span>
+  </section>
+
+  <section class="panel">
+    <div class="auth-box">
+      <a class="brand-link" href="{{ url_for('web.home') }}" style="margin-bottom:1.5rem">
+        {{ logo_mark() }}
+        <span class="brand-text">
+          <span class="brand-name">Smart Irrigation</span>
+          <span class="brand-sub">Water &amp; Crop Care</span>
+        </span>
+      </a>
+
+      <h1 id="auth-title" style="margin-bottom:.25rem">Welcome back</h1>
+      <p class="muted" id="auth-sub" style="margin-bottom:1.25rem">Log in to your farm dashboard and community.</p>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="active" data-mode="login" role="tab">Log in</button>
+        <button type="button" data-mode="register" role="tab">Create account</button>
+      </div>
+
+      <div id="auth-alert" class="alert alert-error" role="alert"></div>
+
+      <form id="auth-form" novalidate>
+        <input type="hidden" id="next" value="{{ next }}">
+        <div class="field" id="name-field" style="display:none">
+          <label for="name">Your full name</label>
+          <input class="input" id="name" autocomplete="name" placeholder="e.g. Ramesh Yadav">
+          <div class="error-text" data-err="name"></div>
+        </div>
+        <div class="field">
+          <label for="identifier">Email or username</label>
+          <input class="input" id="identifier" autocomplete="username" placeholder="Email or username">
+          <div class="error-text" data-err="identifier"></div>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <input class="input" id="password" type="password" autocomplete="current-password" style="padding-right:3rem" placeholder="Enter your password">
+            <button type="button" class="toggle-eye" id="eye" aria-label="Show password">{{ icon('eye') }}</button>
+          </div>
+          <div class="hint" id="pw-hint" style="display:none">Use at least 8 characters with a mix of letters and numbers.</div>
+          <div class="error-text" data-err="password"></div>
+        </div>
+        <div class="form-grid" id="loc-fields" style="display:none">
+          <div class="field"><label for="state">State (optional)</label><input class="input" id="state" autocomplete="address-level1" placeholder="e.g. Uttar Pradesh"></div>
+          <div class="field"><label for="district">District (optional)</label><input class="input" id="district" autocomplete="address-level2" placeholder="e.g. Agra"></div>
+        </div>
+        <button class="btn btn-primary btn-block btn-pill" id="submit" type="submit" style="margin-top:.35rem">Log in</button>
+      </form>
+
+      <p class="demo-note">Your farm information stays private to your account. Pick a password you can easily remember.</p>
+      <p style="text-align:center;font-size:.88rem;margin:1rem 0 0"><a href="{{ url_for('web.home') }}">Back to home page</a></p>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>

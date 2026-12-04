@@ -1,0 +1,171 @@
+{% extends "base_app.html" %}
+{% from "_macros.html" import icon, avatar, level_badge %}
+{% block title %}{{ post.title }}{% endblock %}
+{% macro contribution(a, is_reply=False) %}
+<article class="{{ 'reply' if is_reply else 'answer' }} {{ 'accepted' if a.is_accepted }}" id="a{{ a.id }}" data-id="{{ a.id }}">
+  {% if a.is_accepted %}<div class="accepted-ribbon">{{ icon('circle-check') }} Accepted solution</div>{% endif %}
+  <div class="head">
+    {{ avatar(a.user_id, a.author_name, a.author_avatar, 'sm' if is_reply else '') }}
+    <div>
+      <a href="{{ url_for('profile.farmer', user_id=a.user_id) }}">{{ a.author_name }}</a> {{ level_badge(a.author_level) }}
+      <div class="sub">{{ icon('map-pin') }} {{ short_location({'district': a.author_district, 'state': a.author_state}) or 'Location not shared' }} - {{ a.created_at|timeago }}{% if a.updated_at != a.created_at and not a.is_deleted %} (edited){% endif %}</div>
+    </div>
+  </div>
+  {% if is_reply and a.reply_to_name %}<span class="reply-to">Replying to {{ a.reply_to_name }}</span>{% endif %}
+  {% if a.is_deleted %}<p class="removed">{{ a.body }}</p>{% else %}<div class="prose" data-body>{{ a.body }}</div>{% endif %}
+  {% if not a.is_deleted %}
+  <div class="actions" style="margin-top:.75rem">
+    {% if a.user_id != current_user.id %}
+      <button class="vote {{ 'on' if a.viewer_voted }}" data-vote="{{ a.id }}" aria-pressed="{{ 'true' if a.viewer_voted else 'false' }}">{{ icon('thumbs-up') }} Helpful <span class="num" data-count>{{ a.helpful_count }}</span></button>
+    {% else %}
+      <span class="tag" title="You cannot vote on your own contribution">{{ icon('thumbs-up') }} {{ a.helpful_count }} helpful</span>
+    {% endif %}
+    <button class="btn btn-ghost btn-sm" data-reply="{{ a.id }}">{{ icon('corner-down-right') }} Reply</button>
+    {% if not is_reply and is_owner and a.user_id != current_user.id %}
+      {% if a.is_accepted %}<button class="btn btn-outline btn-sm" data-accept="{{ a.id }}" data-accept-value="false">Remove acceptance</button>
+      {% else %}<button class="btn btn-primary btn-sm" data-accept="{{ a.id }}" data-accept-value="true">{{ icon('check') }} Mark as solution</button>{% endif %}
+    {% endif %}
+    {% if a.user_id == current_user.id %}
+      <button class="btn btn-ghost btn-sm" data-edit-answer="{{ a.id }}">{{ icon('pencil') }} Edit</button>
+      <button class="btn btn-ghost btn-sm" data-delete-answer="{{ a.id }}">{{ icon('trash-2') }} Delete</button>
+    {% else %}
+      <button class="btn btn-ghost btn-sm" data-report="answer" data-id="{{ a.id }}">{{ icon('flag') }} Report</button>
+    {% endif %}
+    {% if can_moderate and a.user_id != current_user.id %}<button class="btn btn-ghost btn-sm" data-delete-answer="{{ a.id }}">{{ icon('trash-2') }} Remove</button>{% endif %}
+  </div>
+
+  <form class="inline-form" data-reply-form="{{ a.id }}" novalidate>
+    <textarea class="input" maxlength="2000" placeholder="Write a reply..."></textarea>
+    <div class="error-text"></div>
+    <div class="actions" style="margin-top:.55rem">
+      <button class="btn btn-primary btn-sm" type="submit">Post reply</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-cancel>Cancel</button>
+    </div>
+  </form>
+
+  {% if a.user_id == current_user.id %}
+  <form class="inline-form" data-edit-form="{{ a.id }}" novalidate>
+    <textarea class="input" maxlength="5000">{{ a.body }}</textarea>
+    <div class="error-text"></div>
+    <div class="actions" style="margin-top:.55rem">
+      <button class="btn btn-primary btn-sm" type="submit">Save changes</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-cancel>Cancel</button>
+    </div>
+  </form>
+  {% endif %}
+  {% endif %}
+  {% if not is_reply and a.replies %}<div class="replies">{% for r in a.replies %}{{ contribution(r, True) }}{% endfor %}</div>{% endif %}
+</article>
+{% endmacro %}
+{% block content %}
+<div class="crumbs">
+  <a href="{{ url_for('community.feed') }}">Farmers' Community</a>
+  {{ icon('chevron-right') }}
+  <a href="{{ url_for('community.feed', category=post.category_slug) }}">{{ post.category_name }}</a>
+</div>
+
+<div class="post-wrap" data-post-id="{{ post.id }}">
+  <div>
+    <article class="card post-main">
+      <div class="actions" style="margin-bottom:.7rem">
+        {% if post.status == 'solved' %}<span class="tag ok">{{ icon('circle-check') }} Solved</span>{% else %}<span class="tag warn">Open question</span>{% endif %}
+        <span class="tag wheat">{{ icon('wheat') }} {{ post.crop }}</span>
+        <span class="tag">{{ icon(post.category_icon) }} {{ post.category_name }}</span>
+        {% if post.is_hidden %}<span class="tag bad">Removed by moderators</span>{% endif %}
+      </div>
+      <h1>{{ post.title }}</h1>
+      <div class="author-line">
+        {{ avatar(post.user_id, post.author_name, post.author_avatar) }}
+        <div>
+          <a href="{{ url_for('profile.farmer', user_id=post.user_id) }}">{{ post.author_name }}</a> {{ level_badge(post.author_level) }}
+          <div class="muted small">{{ icon('map-pin') }} {{ author_loc or 'Location not shared' }} - asked {{ post.created_at|timeago }}{% if post.updated_at != post.created_at %}, edited {{ post.updated_at|timeago }}{% endif %} - {{ post.view_count }} view{{ '' if post.view_count == 1 else 's' }}</div>
+        </div>
+      </div>
+
+      {% if images %}
+      <div class="gallery">
+        {% for im in images %}<button type="button" data-lightbox="{{ url_for('web.media', filename=im.filename) }}" aria-label="Open photograph {{ loop.index }} full size"><img src="{{ url_for('web.media', filename=im.filename) }}" alt="Photograph {{ loop.index }} of the affected crop" loading="lazy"></button>{% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="prose">{{ post.body }}</div>
+
+      <dl class="facts" style="margin-top:1.3rem;padding-top:1rem;border-top:1px solid var(--border)">
+        <dt>Crop</dt><dd>{{ post.crop }}</dd>
+        <dt>Location</dt><dd>{{ author_loc or 'Not shared' }}</dd>
+        {% if post.growth_stage %}<dt>Growth stage</dt><dd>{{ post.growth_stage }}</dd>{% endif %}
+        {% if post.started_on %}<dt>Started on</dt><dd>{{ post.started_on.strftime('%d %b %Y') }}</dd>{% endif %}
+      </dl>
+
+      <div class="actions" style="margin-top:1.25rem">
+        {% if is_owner %}
+          <a class="btn btn-outline btn-sm" href="{{ url_for('community.edit_post', post_id=post.id) }}">{{ icon('pencil') }} Edit</a>
+          <button class="btn btn-outline btn-sm" id="delete-post">{{ icon('trash-2') }} Delete</button>
+        {% else %}
+          <button class="btn btn-ghost btn-sm" data-report="post" data-id="{{ post.id }}">{{ icon('flag') }} Report</button>
+          {% if can_moderate %}<button class="btn btn-ghost btn-sm" id="delete-post">{{ icon('trash-2') }} Remove post</button>{% endif %}
+        {% endif %}
+      </div>
+    </article>
+
+    <div class="thread-head">
+      <h2 style="margin:0">{{ answers|length }} answer{{ '' if answers|length == 1 else 's' }}{% if answer_total > answers|length %} <span class="muted small" style="font-weight:500">and {{ answer_total - answers|length }} repl{{ 'y' if answer_total - answers|length == 1 else 'ies' }}</span>{% endif %}</h2>
+    </div>
+
+    {% for a in answers %}{{ contribution(a) }}{% else %}
+      <div class="card empty">{{ icon('messages-square') }}<h3>No answers yet</h3><p>Seen something similar on your farm? Share what worked for you below.</p></div>
+    {% endfor %}
+
+    {% if not post.is_hidden %}
+    <div class="card" style="margin-top:1.25rem" id="answer-card">
+      <h3>{{ 'Add an update' if is_owner else 'Share what worked for you' }}</h3>
+      <form id="answer-form" novalidate>
+        <div class="field">
+          <textarea class="input" id="answer-body" maxlength="5000" placeholder="Explain what helped in a similar case—mention your crop, season, and region if useful."></textarea>
+          <div class="error-text" data-err="body"></div>
+        </div>
+        <button class="btn btn-primary" type="submit">Post answer</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+
+  <aside>
+    <div class="card" style="padding:1.2rem">
+      <h3>About this question</h3>
+      <p class="muted small" style="margin:0">{% if post.status == 'solved' %}The farmer who asked marked an accepted solution. Helpful answers still earn helper points.{% else %}{{ 'Once an answer solves your problem, tap Mark as solution to thank that farmer.' if is_owner else 'The farmer who asked can mark the best answer as the accepted solution.' }}{% endif %}</p>
+    </div>
+    <div class="card" style="padding:1.2rem;margin-top:1.1rem">
+      <h3>Safety reminder</h3>
+      <p class="muted small" style="margin:0">Always read product labels carefully and check with a local agriculture officer before spraying pesticides or changing doses.</p>
+    </div>
+  </aside>
+</div>
+
+<div class="modal-back" id="report-modal" role="dialog" aria-modal="true" aria-labelledby="report-title">
+  <div class="modal">
+    <h3 id="report-title">Report this content</h3>
+    <div class="alert alert-error" id="report-alert"></div>
+    <div class="field">
+      <label for="report-reason">What is wrong?</label>
+      <select class="input" id="report-reason">
+        <option value="misleading">Misleading or incorrect advice</option>
+        <option value="unsafe_advice">Unsafe advice</option>
+        <option value="inappropriate">Inappropriate</option>
+        <option value="spam">Spam</option>
+        <option value="other">Something else</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="report-details">Details (optional)</label>
+      <textarea class="input" id="report-details" maxlength="500" style="min-height:85px"></textarea>
+    </div>
+    <div class="actions">
+      <button class="btn btn-danger" id="report-send">Send report</button>
+      <button class="btn btn-ghost" data-close>Cancel</button>
+    </div>
+  </div>
+</div>
+<div class="modal-back lightbox" id="lightbox"><img src="" alt="Full size photograph"></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/post.js') }}"></script>{% endblock %}

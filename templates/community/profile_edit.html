@@ -1,0 +1,72 @@
+{% extends "base_app.html" %}
+{% from "_macros.html" import icon, avatar %}
+{% block title %}Edit profile{% endblock %}
+{% block content %}
+<div class="compose">
+  <div class="crumbs"><a href="{{ url_for('profile.my_profile') }}">My profile</a>{{ icon('chevron-right') }}<span>Edit</span></div>
+  <div class="page-head">
+    <div>
+      <h1>Edit your profile</h1>
+      <p>Other farmers see this next to your questions and answers.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="form-alert" class="alert alert-error" role="alert"></div>
+    <form id="profile-form" novalidate>
+      <div class="avatar-edit">
+        {{ avatar(u.id, u.name, u.avatar_path, 'lg') }}
+        <div>
+          <label class="btn btn-outline btn-sm" for="avatar">{{ icon('camera') }} Choose photo</label>
+          <input type="file" id="avatar" name="avatar" accept=".jpg,.jpeg,.png,.webp" class="sr-only">
+          {% if u.avatar_path %}<label class="check" style="margin-top:.55rem"><input type="checkbox" name="remove_avatar" value="1"> Remove my photo</label>{% endif %}
+          <div class="hint">Without a photo, your initials are shown.</div>
+          <div class="error-text" data-err="avatar"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="name">Your name</label>
+        <input class="input" id="name" name="name" value="{{ u.name }}" maxlength="60">
+        <div class="error-text" data-err="name"></div>
+      </div>
+
+      <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+        <div class="field"><label for="state">State</label><input class="input" id="state" name="state" value="{{ u.state or '' }}" maxlength="80"><div class="error-text" data-err="state"></div></div>
+        <div class="field"><label for="district">District</label><input class="input" id="district" name="district" value="{{ u.district or '' }}" maxlength="80"><div class="error-text" data-err="district"></div></div>
+        <div class="field"><label for="village">Village</label><input class="input" id="village" name="village" value="{{ u.village or '' }}" maxlength="80"><div class="error-text" data-err="village"></div></div>
+      </div>
+
+      <div class="field" style="max-width:280px">
+        <label for="experience_years">Years of farming (optional)</label>
+        <input class="input" id="experience_years" name="experience_years" inputmode="numeric" value="{{ u.experience_years if u.experience_years is not none else '' }}">
+        <div class="error-text" data-err="experience_years"></div>
+      </div>
+
+      <div class="field">
+        <label for="crops">Crops you grow</label>
+        <input class="input" id="crops" name="crops" list="crop-list" value="{{ crops|join(', ') }}" placeholder="Wheat, Mustard, Potato">
+        <datalist id="crop-list">{% for c in crop_suggestions %}<option value="{{ c }}">{% endfor %}</datalist>
+        <div class="hint">Separate multiple crops with commas.</div>
+      </div>
+
+      <div class="field">
+        <span class="label">Topics you know well</span>
+        <div class="check-grid">{% for c in categories %}<label class="check"><input type="checkbox" name="expertise" value="{{ c.id }}" {{ 'checked' if c.id in expertise_ids }}> {{ c.name }}</label>{% endfor %}</div>
+      </div>
+
+      <div class="field">
+        <label for="bio">About you (optional)</label>
+        <textarea class="input" id="bio" name="bio" maxlength="600" style="min-height:100px" placeholder="Share what you grow or your farming experience">{{ u.bio or '' }}</textarea>
+        <div class="error-text" data-err="bio"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" type="submit" id="save">Save profile</button>
+        <a class="btn btn-outline" href="{{ url_for('profile.my_profile') }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/profile_edit.js') }}"></script>{% endblock %}

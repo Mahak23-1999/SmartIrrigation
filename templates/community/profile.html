@@ -1,0 +1,73 @@
+{% extends "base_app.html" %}
+{% from "_macros.html" import icon, avatar, level_badge %}
+{% block title %}{{ u.name }}{% endblock %}
+{% block content %}
+<div class="card profile-head">
+  {{ avatar(u.id, u.name, u.avatar_path, 'xl') }}
+  <div>
+    <h1>{{ u.name }}</h1>
+    <div class="actions">{{ level_badge(rep.level) }}<span class="muted">{{ level.title }}</span></div>
+    <p class="muted" style="margin:.55rem 0 0">{{ icon('map-pin') }} {{ location or 'Location not shared' }}{% if u.experience_years is not none %} - {{ u.experience_years }} year{{ '' if u.experience_years == 1 else 's' }} of farming{% endif %}</p>
+    {% if u.bio %}<p style="margin:.6rem 0 0;max-width:60ch">{{ u.bio }}</p>{% endif %}
+  </div>
+  {% if is_me %}<a class="btn btn-outline" href="{{ url_for('profile.edit_profile') }}">{{ icon('pencil') }} Edit profile</a>{% endif %}
+</div>
+
+<div class="rep-tiles">
+  <div class="rep-tile gold"><b class="num">{{ rep.total_points }}</b><span>Reputation points</span></div>
+  <div class="rep-tile"><b class="num">{{ rep.accepted_count }}</b><span>Accepted solutions</span></div>
+  <div class="rep-tile"><b class="num">{{ rep.helpful_count }}</b><span>Helpful answers</span></div>
+  <div class="rep-tile"><b class="num">{{ rep.answers_count }}</b><span>Questions answered</span></div>
+  <div class="rep-tile"><b class="num">{{ rep.farmers_helped }}</b><span>Farmers helped</span></div>
+</div>
+
+{% if next_level %}
+<p class="muted small">Next badge: <b>{{ next_level.label }}</b> requires {{ next_level.min_points }} points, {{ next_level.min_accepted }} accepted solutions, and helping {{ next_level.min_helped }} different farmers.</p>
+{% endif %}
+
+<div class="two-col" style="margin-top:1.25rem">
+  <div class="card">
+    <h3>Crops grown</h3>
+    {% if crops %}<div class="actions">{% for c in crops %}<span class="tag wheat">{{ icon('wheat') }} {{ c }}</span>{% endfor %}</div>
+    {% else %}<p class="muted small" style="margin:0">{{ 'Add the crops you grow from Edit profile.' if is_me else 'No crops listed.' }}</p>{% endif %}
+
+    <h3 style="margin-top:1.35rem">Areas of experience</h3>
+    {% if expertise %}<div class="actions">{% for x in expertise %}<span class="tag">{{ x.name }}</span>{% endfor %}</div>
+    {% else %}<p class="muted small" style="margin:0">{{ 'Choose your areas of experience from Edit profile.' if is_me else 'None listed.' }}</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <h3>Questions posted</h3>
+    {% for p in posts %}
+      <a class="contrib" href="{{ url_for('community.post_detail', post_id=p.id) }}">
+        <b>{{ p.title }}</b>
+        <p>{{ p.crop }} - {{ p.answer_count }} answer{{ '' if p.answer_count == 1 else 's' }}{% if p.status == 'solved' %} - solved{% endif %}</p>
+      </a>
+    {% else %}
+      <p class="muted small" style="margin:0">No questions posted yet.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card" style="margin-top:1.4rem">
+  <h3>Community contributions</h3>
+  {% for a in answers %}
+    <a class="contrib" href="{{ url_for('community.post_detail', post_id=a.post_id) }}#a{{ a.id }}">
+      <b>{{ a.post_title }}</b>
+      <div class="actions" style="margin:.25rem 0">
+        {% if a.is_accepted %}<span class="tag ok">{{ icon('circle-check') }} Accepted solution</span>{% endif %}
+        <span class="tag">{{ icon('thumbs-up') }} {{ a.helpful_count }} helpful</span>
+        {% if a.parent_id %}<span class="tag">Reply</span>{% endif %}
+        <span class="muted xs">{{ a.created_at|timeago }}</span>
+      </div>
+      <p>{{ a.body|excerpt(170) }}</p>
+    </a>
+  {% else %}
+    <div class="empty" style="padding:1rem">
+      {{ icon('messages-square') }}
+      <p>{{ 'You have not answered anyone yet. Help a farmer with a question you know about.' if is_me else 'No contributions yet.' }}</p>
+      {% if is_me %}<a class="btn btn-outline" href="{{ url_for('community.feed', status='unanswered') }}">Find questions to answer</a>{% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

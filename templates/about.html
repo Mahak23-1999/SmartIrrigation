@@ -1,0 +1,81 @@
+{% extends "base_public.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}About Smart Irrigation{% endblock %}
+{% block content %}
+<section class="block">
+  <div class="container">
+    <div class="section-title">
+      <span class="tag ok" style="margin-bottom:.75rem">{{ icon('sprout') }} About This Platform</span>
+      <h1>Smart Irrigation &amp; Crop Care</h1>
+      <p class="muted">Helping farmers save water, choose suitable crops, understand soil health tests, and learn together—built by Khushi Singh (2415500240) and Mahak Kushwah (2415500274), mentored by Dr. Saurabh Tiwari.</p>
+    </div>
+
+    <div class="two-col stretch">
+      <div class="card">
+        <h3>Why we built this</h3>
+        <p class="muted">Watering crops on a fixed routine can leave fields dry during heatwaves or waste water right before rain. Soil test reports can also be confusing without clear explanations.</p>
+        <ul class="steps-list" style="margin-bottom:0">
+          <li>Track live soil moisture with a field sensor and view daily trends clearly.</li>
+          <li>Automate pump watering safely with dry/wet limits and a built-in shut-off timer.</li>
+          <li>Pause automatic watering when local rain is expected.</li>
+          <li>Recommend suitable crops and explain soil report numbers in plain language.</li>
+          <li>Connect farmers to share real field photos, problems, and proven solutions.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>How the field system works</h3>
+        <ol class="steps-list" style="margin-bottom:0">
+          <li>A soil moisture sensor in the field checks how dry or wet the soil is.</li>
+          <li>The field controller reads the sensor and sends updates to your farm dashboard.</li>
+          <li>When soil dries past your limit—and no heavy rain is coming—the pump switches on.</li>
+          <li>Once soil is wet enough (or reaches your safety timer), the pump switches off automatically.</li>
+          <li>You can also switch to manual control anytime from your phone or computer.</li>
+        </ol>
+      </div>
+    </div>
+
+    <h2 style="margin:2.4rem 0 1rem">Field Hardware Components</h2>
+    <div class="metrics">
+      <div class="metric pump">
+        <small>{{ icon('zap') }} Controller Unit</small>
+        <strong style="font-size:1.25rem">ESP32 Wi-Fi Board</strong>
+        <em>Reads soil moisture and sends updates to your dashboard</em>
+      </div>
+      <div class="metric">
+        <small>{{ icon('sprout') }} Soil Probe</small>
+        <strong style="font-size:1.25rem">Moisture Sensor</strong>
+        <em>Checks how dry or wet the root zone is</em>
+      </div>
+      <div class="metric heat">
+        <small>{{ icon('power') }} Pump Switch</small>
+        <strong style="font-size:1.25rem">5V Relay Module</strong>
+        <em>Safely turns the water pump on and off</em>
+      </div>
+      <div class="metric water">
+        <small>{{ icon('droplets') }} Water Delivery</small>
+        <strong style="font-size:1.25rem">DC Water Pump</strong>
+        <em>Waters your plot on its own 9V power supply</em>
+      </div>
+    </div>
+
+    <h2 style="margin:2.2rem 0 1rem">Platform Capabilities</h2>
+    <div class="card">
+      <div style="overflow-x:auto">
+        <table class="data responsive-cards">
+          <thead><tr><th>Feature</th><th>Status</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Farm accounts &amp; database storage</td><td><span class="tag ok">Ready</span></td><td>Secure farmer login and saved field history</td></tr>
+            <tr><td>Farmers' community &amp; Top Helpers</td><td><span class="tag ok">Ready</span></td><td>Post questions with photos, reply, vote helpful, accept solutions</td></tr>
+            <tr><td>Crop recommendation guide</td><td><span class="tag ok">Ready</span></td><td>Trained on crop &amp; soil data with clear factor breakdown</td></tr>
+            <tr><td>Soil report upload &amp; reader</td><td><span class="tag info">Optional OCR</span></td><td>Reads PDF/photo reports so you can verify numbers before analysis</td></tr>
+            <tr><td>Rain-aware watering pause</td><td><span class="tag info">Weather API</span></td><td>Uses local weather forecast to pause automatic watering before rain</td></tr>
+            <tr><td>Farming helper</td><td><span class="tag info">Optional AI</span></td><td>Answers questions when connected, or matches community farmer posts</td></tr>
+            <tr><td>Live hardware pump setup</td><td><span class="tag warn">Lab / Simulator tested</span></td><td>Tested with simulated sensor data; verify wiring before field use</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base_app.html" %}
+{% from "_macros.html" import icon, avatar, level_badge %}
+{% block title %}Top Helpers{% endblock %}
+{% block content %}
+{% set e = board.entries %}
+{% macro pod(r, cls, label) %}
+<a class="pod {{ cls }}" href="{{ url_for('profile.farmer', user_id=r.user_id) }}">
+  {% if cls == 'gold' %}{{ icon('crown', 'crown') }}{% endif %}
+  <div class="rank">{{ label }}</div><br>
+  {{ avatar(r.user_id, r.name, r.avatar_path, 'xl' if cls == 'gold' else 'lg') }}
+  <h3>{{ r.name }}</h3>
+  <div class="loc">{{ short_location(r) or 'Location not shared' }}</div>
+  <div>{{ level_badge(r.level) }}</div>
+  <div class="pts num" style="margin-top:.75rem">{{ r.points }} <small>points</small></div>
+  <div class="sub"><span>{{ r.accepted_count }} accepted</span><span>{{ r.helpful_count }} helpful</span></div>
+</a>
+{% endmacro %}
+
+<div class="page-head">
+  <div>
+    <h1>Top Helpers Leaderboard</h1>
+    <p>Farmers recognized for solving real field questions</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('community.feed') }}">{{ icon('messages-square') }} Help a farmer</a>
+</div>
+
+<div class="lb-tabs" role="tablist" aria-label="Period">
+  <a href="{{ url_for('community.leaderboard_page', period='weekly') }}" class="{{ 'on' if period == 'weekly' }}">This week</a>
+  <a href="{{ url_for('community.leaderboard_page', period='monthly') }}" class="{{ 'on' if period == 'monthly' }}">This month</a>
+  <a href="{{ url_for('community.leaderboard_page', period='all_time') }}" class="{{ 'on' if period == 'all_time' }}">All time</a>
+</div>
+
+{% if e %}
+<div class="podium">
+  {% if e|length > 1 %}{{ pod(e[1], 'silver', 'Second place') }}{% else %}<span></span>{% endif %}
+  {{ pod(e[0], 'gold', 'Gold position') }}
+  {% if e|length > 2 %}{{ pod(e[2], 'bronze', 'Third place') }}{% else %}<span></span>{% endif %}
+</div>
+
+<div class="lb-table" role="table" aria-label="Leaderboard">
+  <div class="lb-row head" role="row">
+    <span>Rank</span><span>Farmer</span><span class="loc">Location</span>
+    <span class="hid" style="text-align:right">Accepted</span>
+    <span class="hid" style="text-align:right">Helpful</span>
+    <span style="text-align:right">Points</span>
+  </div>
+  {% for r in e[3:] %}
+  <a class="lb-row {{ 'me' if r.user_id == current_user.id }}" role="row" href="{{ url_for('profile.farmer', user_id=r.user_id) }}">
+    <span class="rk num">{{ r.rank_pos }}</span>
+    <span class="who">{{ avatar(r.user_id, r.name, r.avatar_path, 'sm') }}<span style="min-width:0"><b>{{ r.name }}</b>{{ level_badge(r.level) }}</span></span>
+    <span class="loc muted">{{ short_location(r) }}</span>
+    <span class="hid num" style="text-align:right">{{ r.accepted_count }}</span>
+    <span class="hid num" style="text-align:right">{{ r.helpful_count }}</span>
+    <span class="pts num">{{ r.points }}</span>
+  </a>
+  {% endfor %}
+  {% if e|length <= 3 %}<div class="lb-row" style="grid-template-columns:1fr"><span class="muted small">More farmers will appear here as they earn helper points.</span></div>{% endif %}
+</div>
+{% if board.me and board.me.rank_pos > 50 %}<p class="small" style="margin-top:.85rem">Your position: <b>{{ board.me.rank_pos }}</b> with {{ board.me.points }} points.</p>{% endif %}
+{% elif not board.me %}
+<div class="card empty">
+  {{ icon('trophy') }}
+  <h3>No points earned {{ 'this week' if period == 'weekly' else 'this month' if period == 'monthly' else 'yet' }}</h3>
+  <p>Points are earned when another farmer marks your answer helpful or accepts your solution. Be the first to take the Gold position.</p>
+  <a class="btn btn-primary" href="{{ url_for('community.feed', status='unanswered') }}">Find questions needing answers</a>
+</div>
+{% endif %}
+
+<h2 style="margin-top:2.3rem">How helper points work</h2>
+<div class="rules">
+  <div class="card"><h3>{{ icon('circle-check') }} +{{ rules.accept }} accepted solution</h3><p class="muted small" style="margin:0">The farmer who asked marks your answer as the solution.</p></div>
+  <div class="card"><h3>{{ icon('thumbs-up') }} +{{ rules.answer }} helpful answer</h3><p class="muted small" style="margin:0">Another farmer marks your answer helpful.</p></div>
+  <div class="card"><h3>{{ icon('corner-down-right') }} +{{ rules.reply }} helpful reply</h3><p class="muted small" style="margin:0">Another farmer marks your reply in a thread helpful.</p></div>
+  <div class="card"><h3>{{ icon('shield-check') }} Fair play</h3><p class="muted small" style="margin:0">Asking questions, self-votes, short replies under {{ rules.min_chars }} characters, and repeated votes between the same two accounts do not add points.</p></div>
+</div>
+
+<h3 style="margin-top:1.7rem">Helper badges</h3>
+<div class="levels">
+  {% for key in level_order %}
+  <div>
+    <b>{{ level_badge(key) }}</b>
+    {{ LEVELS[key].title }}<br>
+    <span class="muted">{{ LEVELS[key].min_points }}+ points{% if LEVELS[key].min_accepted %}, {{ LEVELS[key].min_accepted }}+ accepted solutions, helped {{ LEVELS[key].min_helped }}+ farmers{% endif %}</span>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

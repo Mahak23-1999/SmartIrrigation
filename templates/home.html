@@ -1,0 +1,515 @@
+{% from "_macros.html" import icon, logo_mark %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Irrigation &amp; Crop Care</title>
+  <meta name="description" content="Monitor soil moisture, water crops at the right time, understand soil reports, and connect with fellow farmers.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+</head>
+<body class="home-body">
+
+  <!-- A. Navigation Bar -->
+  <header class="site-nav" id="site-nav">
+    <div class="hp-container nav-inner">
+      <a class="brand-link" href="{{ url_for('web.home') }}">
+        {{ logo_mark() }}
+        <span class="brand-text">
+          <span class="brand-name">Smart Irrigation</span>
+          <span class="brand-sub">Water &amp; Crop Care</span>
+        </span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        id="nav-toggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="nav-panel"
+      >
+        {{ icon('menu') }}
+      </button>
+
+      <div class="nav-panel" id="nav-panel">
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="{{ url_for('web.home') }}" class="{{ 'active' if page == 'home' }}">Home</a>
+          <a href="{{ url_for('web.dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('web.irrigation') }}">Irrigation</a>
+          <a href="{{ url_for('web.crop') }}">Crop Guide</a>
+          <a href="{{ url_for('web.report') }}">Soil Reports</a>
+          <a href="{{ url_for('community.feed') }}">Community</a>
+          <a href="{{ url_for('web.about') }}">About</a>
+        </nav>
+
+        <div class="nav-actions">
+          {% if current_user %}
+            <a class="hp-btn hp-btn-primary hp-btn-sm" href="{{ url_for('web.dashboard') }}">
+              {{ icon('layout-dashboard') }} Dashboard
+            </a>
+            <a class="hp-btn hp-btn-outline hp-btn-sm" href="{{ url_for('web.logout') }}">Log out</a>
+          {% else %}
+            <a class="hp-btn hp-btn-outline hp-btn-sm" href="{{ url_for('web.login') }}">Log in</a>
+            <a class="hp-btn hp-btn-primary hp-btn-sm" href="{{ url_for('web.login') }}">
+              Get Started {{ icon('arrow-right') }}
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- B. Hero Section -->
+    <section class="hero-section" aria-label="Introduction">
+      <img
+        class="hero-bg"
+        src="https://images.unsplash.com/photo-1730697897511-bafe1f939e6b?auto=format&fit=crop&q=85&w=1920"
+        alt="Lush green terraced agricultural farmland bathed in sunlight"
+        onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/irewolede-PvwdlXqo85k-unsplash.jpg') }}';"
+      >
+      <div class="hero-overlay" aria-hidden="true"></div>
+
+      <div class="hp-container hero-content">
+        <div>
+          <div class="hero-badge">
+            {{ icon('sprout') }}
+            <span>Trusted Water &amp; Crop Care for Everyday Farming</span>
+          </div>
+
+          <h1 class="hero-title">Grow Smarter. Irrigate Better. Build a Greener Tomorrow.</h1>
+
+          <p class="hero-lead">
+            Know when your soil needs water, save every drop when rain is on the way,
+            get clear crop and soil guidance, and learn from farmers who share what works.
+          </p>
+
+          <div class="hero-cta">
+            {% if current_user %}
+              <a class="hp-btn hp-btn-fresh" href="{{ url_for('web.dashboard') }}">
+                Open Farm Dashboard {{ icon('arrow-right') }}
+              </a>
+            {% else %}
+              <a class="hp-btn hp-btn-fresh" href="{{ url_for('web.login') }}">
+                Start Free Today {{ icon('arrow-right') }}
+              </a>
+            {% endif %}
+            <a class="hp-btn hp-btn-glass" href="{{ url_for('community.feed') }}">
+              {{ icon('messages-square') }} Explore Farmer Community
+            </a>
+          </div>
+
+          <div class="hero-trust">
+            <div class="trust-item">
+              {{ icon('droplets') }}
+              <span>Save water with soil-based watering</span>
+            </div>
+            <div class="trust-item">
+              {{ icon('cloud-rain') }}
+              <span>Automatic pause before expected rain</span>
+            </div>
+            <div class="trust-item">
+              {{ icon('users') }}
+              <span>{{ stats.farmers }} farmers sharing practical advice</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="Platform highlights">
+          <div class="hero-card-label">
+            {{ icon('circle-check') }}
+            <span>Built for the Field</span>
+          </div>
+          <h2>Everything your farm needs in one clear place</h2>
+          <ul class="hero-card-list">
+            <li>
+              {{ icon('check') }}
+              <span>Check live soil moisture and pump status anytime</span>
+            </li>
+            <li>
+              {{ icon('check') }}
+              <span>Turn watering on or off manually whenever you want</span>
+            </li>
+            <li>
+              {{ icon('check') }}
+              <span>Get plain-language summaries from your soil test reports</span>
+            </li>
+            <li>
+              {{ icon('check') }}
+              <span>Find crops suited to your soil and local weather</span>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- C. Feature Highlights -->
+    <section class="hp-section features-section" id="features">
+      <div class="hp-container">
+        <div class="section-header">
+          <div class="eyebrow">{{ icon('leaf') }} What You Can Do</div>
+          <h2 class="section-heading">Practical tools designed for healthier crops and less wasted water</h2>
+          <p class="section-sub">
+            Clear controls and honest guidance you can use right away—whether you are checking your pump,
+            reading a soil report, or planning your next season.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon">{{ icon('droplets') }}</div>
+            <h3>Soil Moisture Monitoring</h3>
+            <p>
+              See how moist or dry your soil is in real time, follow daily moisture trends,
+              and understand your field condition without guesswork.
+            </p>
+            <a class="feature-link" href="{{ url_for('web.dashboard') }}">
+              Open dashboard {{ icon('arrow-right') }}
+            </a>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">{{ icon('power') }}</div>
+            <h3>Automatic &amp; Manual Watering</h3>
+            <p>
+              Set your own dry and wet soil limits so watering starts and stops automatically,
+              or switch the pump on and off yourself with a built-in run-time safety stop.
+            </p>
+            <a class="feature-link" href="{{ url_for('web.irrigation') }}">
+              View irrigation controls {{ icon('arrow-right') }}
+            </a>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">{{ icon('cloud-rain') }}</div>
+            <h3>Rain-Aware Water Saving</h3>
+            <p>
+              Local weather forecasts help pause automatic watering when rain is on the way,
+              protecting your crops from over-watering while saving water and power.
+            </p>
+            <a class="feature-link" href="{{ url_for('web.irrigation') }}">
+              Check weather settings {{ icon('arrow-right') }}
+            </a>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">{{ icon('wheat') }}</div>
+            <h3>Crop Recommendation</h3>
+            <p>
+              Enter your soil nutrient levels and seasonal weather to see which crops match
+              your land best, complete with clear explanations for every factor.
+            </p>
+            <a class="feature-link" href="{{ url_for('web.crop') }}">
+              Explore crop guide {{ icon('arrow-right') }}
+            </a>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">{{ icon('clipboard-list') }}</div>
+            <h3>Soil Report Reader</h3>
+            <p>
+              Enter values from your soil test—or upload a photo or PDF of the report—to get
+              an easy-to-read summary and sensible next steps for your field.
+            </p>
+            <a class="feature-link" href="{{ url_for('web.report') }}">
+              Review a soil report {{ icon('arrow-right') }}
+            </a>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">{{ icon('messages-square') }}</div>
+            <h3>Farmers' Community &amp; Help</h3>
+            <p>
+              Post a field question with photos, ask the farming assistant, and learn from
+              experienced farmers who have solved similar issues nearby.
+            </p>
+            <a class="feature-link" href="{{ url_for('community.feed') }}">
+              Visit the community {{ icon('arrow-right') }}
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- D. How It Works -->
+    <section class="hp-section how-section" id="how-it-works">
+      <div class="hp-container">
+        <div class="section-header centered">
+          <div class="eyebrow">{{ icon('sun') }} How It Works</div>
+          <h2 class="section-heading">Four simple steps from soil to harvest</h2>
+          <p class="section-sub">
+            Smart watering follows a simple daily cycle that protects your crops and keeps you in full control.
+          </p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-top">
+              <span class="step-num">01</span>
+              <span class="step-ic">{{ icon('gauge') }}</span>
+            </div>
+            <h3>Sense the soil</h3>
+            <p>
+              A moisture sensor placed in your field measures how dry or wet the soil is
+              and sends updates to your account.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-top">
+              <span class="step-num">02</span>
+              <span class="step-ic">{{ icon('cloud-sun') }}</span>
+            </div>
+            <h3>Check limits &amp; rain</h3>
+            <p>
+              The system compares soil moisture with your chosen limits and checks local
+              forecasts so it waits if rain is expected.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-top">
+              <span class="step-num">03</span>
+              <span class="step-ic">{{ icon('droplets') }}</span>
+            </div>
+            <h3>Water safely</h3>
+            <p>
+              When soil gets too dry, the pump switches on automatically—and shuts off as
+              soon as soil is moist enough or reaches your safety time limit.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-top">
+              <span class="step-num">04</span>
+              <span class="step-ic">{{ icon('sprout') }}</span>
+            </div>
+            <h3>Track &amp; plan ahead</h3>
+            <p>
+              Review your watering history, inspect soil health reports, and plan your
+              next crop cycle from any phone or computer.
+            </p>
+          </div>
+        </div>
+
+        <div class="status-banner" role="note">
+          {{ icon('info') }}
+          <div>
+            <strong>Honest readings from day one:</strong>
+            Before you connect a field sensor, the dashboard displays clearly labelled sample values so you can
+            try every control safely. As soon as your real sensor sends data, live field readings take over automatically.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- E. Agriculture-Focused Visual & Community Section -->
+    <section class="hp-section visual-section">
+      <div class="hp-container visual-split">
+        <div class="photo-stack">
+          <div class="photo-main">
+            <img
+              src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&q=85&w=1400"
+              alt="Healthy green crops growing in dark fertile soil under natural sunlight"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/irewolede-PvwdlXqo85k-unsplash.jpg') }}';"
+            >
+          </div>
+          <div class="photo-caption">
+            {{ icon('leaf') }}
+            <span>Healthy soil. Smarter watering.</span>
+          </div>
+          <div class="photo-inset">
+            <img
+              src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&q=80&w=900"
+              alt="Hands holding a fresh green seedling in rich soil"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/irewolede-PvwdlXqo85k-unsplash.jpg') }}';"
+            >
+          </div>
+        </div>
+
+        <div class="visual-copy">
+          <div class="eyebrow">{{ icon('heart-handshake') }} Built for Real Farms</div>
+          <h2>Save water on every cycle. Grow stronger, healthier crops.</h2>
+          <p class="lead-text">
+            Watering by habit can leave roots thirsty during hot spells or flood fields right before rain.
+            Smart Irrigation brings clear field data, plain-language soil advice, and a helpful farmer network together.
+          </p>
+
+          <ul class="benefit-list">
+            <li>
+              {{ icon('circle-check') }}
+              <span>Protects crops by avoiding under-watering and over-watering</span>
+            </li>
+            <li>
+              {{ icon('circle-check') }}
+              <span>Turns complex soil test numbers into clear, practical actions</span>
+            </li>
+            <li>
+              {{ icon('circle-check') }}
+              <span>Connects farmers across regions to solve local crop problems</span>
+            </li>
+          </ul>
+
+          <div class="community-stats-card">
+            <div class="stats-row">
+              <div class="stat-item">
+                <strong>{{ stats.farmers }}</strong>
+                <span>Registered farmers</span>
+              </div>
+              <div class="stat-item">
+                <strong>{{ stats.problems }}</strong>
+                <span>Questions shared</span>
+              </div>
+              <div class="stat-item">
+                <strong>{{ stats.solved }}</strong>
+                <span>Solved together</span>
+              </div>
+            </div>
+
+            <div class="stats-actions">
+              <a class="hp-btn hp-btn-primary hp-btn-sm" href="{{ url_for('community.feed') }}">
+                Browse Community
+              </a>
+              <a class="hp-btn hp-btn-outline hp-btn-sm" href="{{ url_for('community.leaderboard_page') }}">
+                {{ icon('trophy') }} Top Helpers
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- F. Call-To-Action Section -->
+    <section class="cta-section" aria-label="Get started">
+      <div class="hp-container">
+        <div class="cta-banner">
+          <img
+            class="cta-bg"
+            src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&q=85&w=1800"
+            alt="Golden sunlight shining across green agricultural fields at sunrise"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/irewolede-PvwdlXqo85k-unsplash.jpg') }}';"
+          >
+          <div class="cta-overlay" aria-hidden="true"></div>
+
+          <div class="cta-inner">
+            <h2>Ready to bring smarter watering to your farm?</h2>
+            <p>
+              Create your free account to explore the dashboard, check soil and crop recommendations,
+              and join a growing community of farmers helping each other every season.
+            </p>
+            <div class="cta-buttons">
+              {% if current_user %}
+                <a class="hp-btn hp-btn-white" href="{{ url_for('web.dashboard') }}">
+                  Open My Dashboard {{ icon('arrow-right') }}
+                </a>
+              {% else %}
+                <a class="hp-btn hp-btn-white" href="{{ url_for('web.login') }}">
+                  Create a Free Account {{ icon('arrow-right') }}
+                </a>
+              {% endif %}
+              <a class="hp-btn hp-btn-glass" href="{{ url_for('assistant.page') }}">
+                {{ icon('bot') }} Ask Farming Assistant
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- G. Professional Footer -->
+  <footer class="site-footer">
+    <div class="hp-container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand-link" href="{{ url_for('web.home') }}">
+            {{ logo_mark() }}
+            <span class="brand-text">
+              <span class="brand-name">Smart Irrigation</span>
+              <span class="brand-sub">Water &amp; Crop Care</span>
+            </span>
+          </a>
+          <p class="footer-desc">
+            A practical platform helping farmers monitor soil moisture, automate watering safely,
+            understand soil health, and share local crop solutions.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Farm Tools</h4>
+          <ul>
+            <li><a href="{{ url_for('web.home') }}">Home</a></li>
+            <li><a href="{{ url_for('web.dashboard') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('web.irrigation') }}">Irrigation Control</a></li>
+            <li><a href="{{ url_for('web.crop') }}">Crop Recommendation</a></li>
+            <li><a href="{{ url_for('web.report') }}">Soil Report Analysis</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Community &amp; Info</h4>
+          <ul>
+            <li><a href="{{ url_for('community.feed') }}">Farmers' Community</a></li>
+            <li><a href="{{ url_for('community.leaderboard_page') }}">Helper Leaderboard</a></li>
+            <li><a href="{{ url_for('assistant.page') }}">Farming Assistant</a></li>
+            <li><a href="{{ url_for('web.about') }}">About Platform</a></li>
+            {% if current_user %}
+              <li><a href="{{ url_for('web.logout') }}">Log out</a></li>
+            {% else %}
+              <li><a href="{{ url_for('web.login') }}">Log in / Register</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Smart Irrigation &amp; Crop Care. Built for sustainable agriculture.</span>
+        <span>Crop and soil guidance supports farm decisions and does not replace certified laboratory testing.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var nav = document.getElementById('site-nav');
+      var toggle = document.getElementById('nav-toggle');
+      var panel = document.getElementById('nav-panel');
+
+      if (nav) {
+        window.addEventListener('scroll', function () {
+          nav.classList.toggle('scrolled', window.scrollY > 12);
+        }, { passive: true });
+      }
+
+      if (toggle && panel) {
+        toggle.addEventListener('click', function () {
+          var open = panel.classList.toggle('open');
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+
+        panel.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            panel.classList.remove('open');
+            toggle.setAttribute('aria-expanded', 'false');
+          });
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && panel.classList.contains('open')) {
+            panel.classList.remove('open');
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.focus();
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
