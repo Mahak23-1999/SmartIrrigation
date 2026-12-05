@@ -28,14 +28,15 @@
 */
 
 #include <WiFi.h>
+#include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 
 // ------------------- EDIT THESE -------------------
 const char* WIFI_SSID     = "YOUR_WIFI_NAME";
 const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
-// IP address of the computer running Flask (find it with ipconfig / ifconfig). Same Wi-Fi network!
-const char* SERVER_BASE   = "http://192.168.1.50:5000";
-// Printed in the terminal when you start app.py (also in instance/device_key.txt)
+// Deployed site on Railway (HTTPS). For a local Flask server use e.g. "http://192.168.1.50:5000" instead.
+const char* SERVER_BASE   = "https://smartirrigation-production-ff1c743b.up.railway.app";
+// Railway: the DEVICE_KEY variable on the SmartIrrigation service. Local: printed by app.py (also instance/device_key.txt)
 const char* DEVICE_KEY    = "PASTE_DEVICE_KEY_HERE";
 const char* DEVICE_ID     = "esp32-01";
 
@@ -95,10 +96,19 @@ String jsonValue(const String& body, const char* key) {
   return body.substring(i, j);
 }
 
+// Uses TLS for https:// URLs and plain HTTP otherwise.
+void beginRequest(HTTPClient& http, WiFiClientSecure& client, const char* path) {
+  String url = String(SERVER_BASE) + path;
+  if (url.startsWith("https://")) http.begin(client, url);
+  else http.begin(url);
+}
+
 void postReading(int raw) {
   if (WiFi.status() != WL_CONNECTED) return;
+  WiFiClientSecure secureClient;
+  secureClient.setInsecure();   // skips certificate check; fine for sensor data, pin a CA cert for stricter security
   HTTPClient http;
-  http.begin(String(SERVER_BASE) + "/api/sensor");
+  beginRequest(http, secureClient, "/api/sensor");
   http.addHeader("Content-Type", "application/json");
   http.addHeader("X-Device-Key", DEVICE_KEY);
   String payload = String("{\"device_id\":\"") + DEVICE_ID + "\",\"moisture_raw\":" + raw +
@@ -110,8 +120,10 @@ void postReading(int raw) {
 
 void pollCommand() {
   if (WiFi.status() != WL_CONNECTED) return;
+  WiFiClientSecure secureClient;
+  secureClient.setInsecure();
   HTTPClient http;
-  http.begin(String(SERVER_BASE) + "/api/command");
+  beginRequest(http, secureClient, "/api/command");
   http.addHeader("X-Device-Key", DEVICE_KEY);
   int code = http.GET();
   if (code == 200) {
