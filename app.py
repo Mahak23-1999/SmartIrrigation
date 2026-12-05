@@ -153,6 +153,7 @@ def _start_weather_refresher(app):
 app = None
 if __name__ == "__main__":
     app = create_app()
+    # Local development only. Under gunicorn (Procfile) the key is never printed; set DEVICE_KEY instead.
     print("\n  Device API key for the ESP32 (X-Device-Key header):", app.config["DEVICE_KEY"])
     print("  Open http://127.0.0.1:5000\n")
     app.run(host="0.0.0.0", port=5000, debug=False)
